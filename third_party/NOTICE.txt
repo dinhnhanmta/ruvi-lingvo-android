@@ -1,0 +1,21 @@
+Thành phần và dữ liệu bên thứ ba
+
+Bộ đọc LSD dựa trên lsdreader của sv99, giấy phép MIT.
+https://github.com/sv99/lsdreader/tree/45f610c7a011a6e54d7cb521ab61eb6277ae65d5
+Các thay đổi gồm giới hạn bộ đọc, giải mã theo từng mục, phân biệt biến thể X3,
+và tích hợp với trình nhập từ điển Android.
+
+Bộ kiểm thử định dạng dùng tệp tổng hợp từ lsd2dsl của Vladimir Mokhovikov,
+giấy phép MIT. Các tệp kiểm thử này không nằm trong APK ứng dụng.
+https://github.com/nongeneric/lsd2dsl/tree/0b8555cf79246d05075a5cba48ef0904b0fa2599
+
+Bộ phân tích hình thái dùng pymorphy3 2.0.6 và dawg2-python 0.9.0, giấy phép MIT.
+https://github.com/no-plagiarism/pymorphy3
+https://pypi.org/project/dawg2-python/0.9.0/
+
+Dữ liệu hình thái tiếng Nga pymorphy3-dicts-ru 2.4.417150.4580142
+được biên dịch từ từ điển hình thái của dự án OpenCorpora và phân phối theo CC BY-SA 3.0.
+Dữ liệu này được đóng gói nguyên trạng từ bản phát hành PyPI, dưới dạng tài nguyên nén.
+https://opencorpora.org/
+https://pypi.org/project/pymorphy3-dicts-ru/2.4.417150.4580142/
+https://creativecommons.org/licenses/by-sa/3.0/

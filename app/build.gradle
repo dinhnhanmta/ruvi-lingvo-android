@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'io.github.ruvi.dictionary'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.ruvi.dictionary'
+        minSdk 24
+        targetSdk 35
+        versionCode 3
+        versionName '0.1.2'
+        manifestPlaceholders = [ruviLabel: 'Từ điển Nga–Việt']
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+    }
+    buildTypes {
+        debug {
+            if (providers.gradleProperty('ruviPreview').isPresent()) {
+                applicationIdSuffix '.preview'
+                manifestPlaceholders = [ruviLabel: 'Từ điển Nga–Việt (thử nghiệm)']
+            }
+        }
+    }
+    sourceSets {
+        main.assets.srcDir '../third_party'
+        androidTest.assets.srcDir '../tests/fixtures'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = '3.12'
+        pip {
+            install 'pymorphy3==2.0.6'
+            install 'pymorphy3-dicts-ru==2.4.417150.4580142'
+            install 'dawg2-python==0.9.0'
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+}

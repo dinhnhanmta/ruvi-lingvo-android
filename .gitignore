@@ -1,0 +1,28 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+__pycache__/
+*.pyc
+
+# Local builds and signing material.
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+
+# Dictionary files are local inputs. Allow only the bundled demo and fixtures.
+*.[lL][sS][dD]
+*.[dD][sS][lL]
+*.[dD][sS][lL].[dD][zZ]
+*.[lL][sS][aA]
+!/app/src/main/assets/demo.dsl
+!/tests/fixtures/headingsTestDict1_12.lsd
+!/tests/fixtures/headingsTestDict1_x3.lsd
+!/tests/fixtures/headingsTestDict1_x5.lsd
+!/tests/fixtures/ruvi-dictzip.dsl.dz
