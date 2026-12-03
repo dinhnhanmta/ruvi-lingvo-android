@@ -63,17 +63,19 @@ class Decoder:
         decode User and Abrv dict
         """
         res = ""
+        article_bits = tools.bit_length(size)
+        prefix_bits = tools.bit_length(len(self.prefix))
         while len(res) < size:
             previous_length = len(res)
             sym_idx = self._ltArticles.decode()
             sym = self._article_symbols[sym_idx]
             if sym >= 0x10000:
                 if sym >= 0x10040:
-                    start_idx = self.bstr.read_bits(tools.bit_length(size))
+                    start_idx = self.bstr.read_bits(article_bits)
                     s = sym - 0x1003d
                     res += res[start_idx:start_idx + s]
                 else:
-                    prefix_idx = self.bstr.read_bits(tools.bit_length(len(self.prefix)))
+                    prefix_idx = self.bstr.read_bits(prefix_bits)
                     s = sym - 0xfffd
                     res += self.prefix[prefix_idx:prefix_idx + s]
             else:

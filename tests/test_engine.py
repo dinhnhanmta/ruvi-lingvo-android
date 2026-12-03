@@ -3,11 +3,29 @@ import unittest
 from pathlib import Path
 
 from ruvi_engine import LsdError, lemmas, unpack_lsd, word_forms
+from lingvoreader.bitstream import BitStream
+from lingvoreader.lentable import LenTable
 
 FIXTURES = Path(__file__).parent / 'fixtures'
 
 
 class EngineTest(unittest.TestCase):
+    def test_huffman_prefixes_respect_section_boundaries(self):
+        lengths = [*range(1, 10), 9]
+        fields = f'{len(lengths):032b}{4:08b}' + ''.join(
+            f'{index:04b}{length:04b}' for index, length in enumerate(lengths))
+        table = int(fields, 2).to_bytes(len(fields) // 8, 'big')
+        # Codes 0, 111111111, 10, and four more zeros fill two bytes.
+        encoded = int('0111111111100000', 2).to_bytes(2, 'big')
+        stream = BitStream(table + encoded + b'\xff\x00')
+        decoder = LenTable(stream)
+        stream.seek(len(table), len(table) + len(encoded))
+        self.assertEqual([0, 9, 1, 0, 0, 0, 0], [decoder.decode() for _ in range(7)])
+        self.assertEqual(stream.end, stream.position)
+        stream.seek(len(table) + len(encoded), len(table) + len(encoded) + 1)
+        with self.assertRaises(LsdError):
+            decoder.decode()
+
     def test_inflected_lookup_and_ambiguity(self):
         self.assertIn('читать', lemmas('читаю'))
         self.assertIn('человек', lemmas('людей'))

@@ -68,7 +68,7 @@ PYTHONPATH=app/src/main/python python -m unittest discover -s tests -v
 
 GitHub Actions build APK debug, chạy kiểm thử bộ đọc và chạy các bài kiểm thử tích hợp trên máy ảo Android 15. Có thể tải APK debug ở mục **Actions**, trong tệp `ruvi-dictionary-debug-apk`.
 
-Khi đẩy thẻ phiên bản như `v0.1.2`, quy trình build APK release sau các bài kiểm thử và kiểm tra mã phiên bản trước khi phát hành. Cấu hình trong **Settings → Secrets and variables → Actions** của kho GitHub.
+Khi đẩy thẻ phiên bản như `v0.1.3`, quy trình build APK release sau các bài kiểm thử và kiểm tra mã phiên bản trước khi phát hành. Cấu hình trong **Settings → Secrets and variables → Actions** của kho GitHub.
 
 | Tên | Loại | Giá trị |
 | --- | --- | --- |

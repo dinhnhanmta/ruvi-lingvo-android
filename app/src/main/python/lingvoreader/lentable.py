@@ -5,6 +5,9 @@ from . import LsdError, tools
 
 __author__ = 'sv99'
 
+PREFIX_BITS = 8
+PREFIX_MASK = (1 << PREFIX_BITS) - 1
+
 
 class SymInfo:
     def __init__(self, sym_idx, size, code):
@@ -41,6 +44,19 @@ class LenTable:
                 raise LsdError("Invalid Huffman symbol")
             if self.symidx2nodeidx[symidx] != -1 or not self.place_sym_idx(symidx, root_idx, length):
                 raise LsdError("Invalid Huffman table")
+        self._prefixes = self._build_prefixes()
+
+    def _build_prefixes(self):
+        prefixes = []
+        for prefix in range(PREFIX_MASK + 1):
+            child = len(self.nodes)
+            for width in range(1, PREFIX_BITS + 1):
+                node = self.nodes[child - 1]
+                child = node.right if prefix & (1 << (PREFIX_BITS - width)) else node.left
+                if child <= 0:
+                    break
+            prefixes.append((child, width))
+        return prefixes
 
     def place_sym_idx(self, sym_idx, node_idx, size):
         assert size > 0
@@ -78,26 +94,23 @@ class LenTable:
         return False
 
     def decode(self):
-        node = self.nodes[-1]
-        length = 0
-        while True:
-            length += 1
-            bit = self.bstr.read_bit()
-            if bit:  # right
-                if node.right < 0:  # leaf
-                    sym_idx = -1 - node.right
-                    return sym_idx
-                if node.right == 0:
-                    raise LsdError("Invalid Huffman code")
-                node = self.nodes[node.right - 1]
-            else:  # left
-                if node.left < 0:  # leaf
-                    sym_idx = -1 - node.left
-                    return sym_idx
-
-                if node.left == 0:
-                    raise LsdError("Invalid Huffman code")
-                node = self.nodes[node.left - 1]
+        stream = self.bstr
+        position = stream.position
+        child = len(self.nodes)
+        if position + PREFIX_BITS <= stream.end:
+            offset, shift = position >> 3, position & 7
+            prefix = stream.data[offset]
+            if shift:
+                prefix = ((prefix << shift) & PREFIX_MASK) | (stream.data[offset + 1] >> (PREFIX_BITS - shift))
+            child, width = self._prefixes[prefix]
+            stream.position = position + width
+        # Long codes and the final bits of a section still use bounded traversal.
+        while child > 0:
+            node = self.nodes[child - 1]
+            child = node.right if stream.read_bit() else node.left
+        if child == 0:
+            raise LsdError("Invalid Huffman code")
+        return -1 - child
 
     def dump(self, name):
         print("LenTable:              %s" % name)

@@ -25,6 +25,8 @@ final class DslReader {
     private static final long MAX_CHARACTERS = 536870912L;
     private static final Pattern NAME = Pattern.compile("#NAME\\s+\"([^\"]*)\"");
     private static final Pattern CODE_PAGE = Pattern.compile("#SOURCE_CODE_PAGE\\s+\"([^\"]+)\"", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MARGIN_OPEN = Pattern.compile("^(?:\\[m[0-9]?])+");
+    private static final Pattern MARGIN_CLOSE = Pattern.compile("(?:\\[/m])+$");
 
     interface Sink {
         void name(String name);
@@ -76,9 +78,9 @@ final class DslReader {
         List<String> subHeadings = new ArrayList<>();
         String first = Headwords.display(headings.get(0));
         for (String line : article.split("\n", -1)) {
-            String marker = line.replaceFirst("^(?:\\[m[0-9]?])+", "").trim();
+            String marker = MARGIN_OPEN.matcher(line).replaceFirst("").trim();
             if (marker.startsWith("@")) {
-                String title = marker.substring(1).replaceFirst("(?:\\[/m])+$", "").trim();
+                String title = MARGIN_CLOSE.matcher(marker.substring(1)).replaceFirst("").trim();
                 if (sub.length() > 0 || title.isEmpty()) {
                     if (!subHeadings.isEmpty() && sub.length() > 0) {
                         sink.article(new ArrayList<>(subHeadings), sub.toString().trim());

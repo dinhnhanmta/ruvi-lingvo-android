@@ -95,13 +95,25 @@ public class DictionaryIntegrationTest {
     }
 
     @Test public void indexesOptionalPrivateFixtureWhenStaged() throws Exception {
-        String file = InstrumentationRegistry.getArguments().getString("privateLsd");
+        var arguments = InstrumentationRegistry.getArguments();
+        String file = arguments.getString("privateLsd");
         org.junit.Assume.assumeTrue(file != null);
         var context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         RuviEngine engine = new RuviEngine(context);
         try (InputStream input = new FileInputStream(new File(context.getFilesDir(), file))) {
             var imported = engine.importInput(input, file, file);
             assertTrue(imported.entries() > 1000);
+            String expectedEntries = arguments.getString("privateLsdEntries");
+            if (expectedEntries != null) assertEquals(Integer.parseInt(expectedEntries), imported.entries());
+            String query = arguments.getString("privateLsdQuery");
+            if (query != null) {
+                String lemma = arguments.getString("privateLsdLemma", query);
+                String meaning = arguments.getString("privateLsdMeaning", "");
+                var hits = engine.store.lookup(query, engine.lemmas(query)).articles();
+                assertTrue("Expected lookup from private dictionary", hits.stream().anyMatch(hit ->
+                        hit.dictionary().equals(imported.name()) && hit.matchedKey().equals(lemma)
+                                && hit.body().contains(meaning)));
+            }
             android.util.Log.i("RuViQA", "Imported private fixture entries=" + imported.entries());
         } finally {
             engine.store.close();
