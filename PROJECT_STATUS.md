@@ -13,8 +13,9 @@
 - Sáu bài kiểm thử Python và ba bài JVM đã qua. Các mẫu LSD công khai trong repo gồm Lingvo 12, X3 và X5. Bài kiểm thử Huffman bao phủ mã ngắn, mã dài và trường hợp thiếu bit cuối khối.
 - Với một bộ X5 lớn do người dùng cung cấp, trung vị của ba lần giải mã trên máy build giảm từ 6,9 xuống 3,3 giây. Tệp DSL sinh ra giống từng byte ở cả ba phép so sánh. Đây là thời gian giải mã trên máy build, còn thời gian nhập trên Android gồm cả lập chỉ mục SQLite.
 - Trên máy ảo Android 9 đã tắt mạng, các bài tích hợp với bộ mẫu đã qua. Kiểm thử giao diện xác nhận `читаю → читать` với nghĩa `đọc` từ bộ mẫu Nga–Việt và bảng `играть` có dạng `играешь`.
+- Trên cùng máy ảo, lượt kiểm thử tệp X5 riêng nhập đủ 64.204 mục từ và xác nhận `играю → играть` trả nghĩa `chơi` từ đúng bộ vừa nhập. Bài nhập và tra cứu mất khoảng 3 phút 40 giây trên máy ảo x86_64 chạy bằng phần mềm.
 - Quy trình Android kiểm tra nhập qua URI tài liệu, tra lại sau khi mở SQLite, nhập LSD X5 và dictzip, phân biệt chính tả `е/ё` và xử lý từ có nhiều từ gốc.
-- APK thử nghiệm đã build và kiểm tra chữ ký. APK release chưa ký cũng build thành công.
+- APK thử nghiệm đã build và kiểm tra chữ ký. [GitHub Actions](https://github.com/dinhnhanmta/ruvi-lingvo-android/actions/runs/47212909702) đã build và kiểm thử bản 0.1.3 trên Android 15, đồng thời lưu APK debug và kết quả kiểm thử.
 
 ## Phạm vi tương thích
 
